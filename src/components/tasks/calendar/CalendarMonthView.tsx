@@ -19,6 +19,8 @@ interface CalendarMonthViewProps {
   onSelectDay: (day: Date) => void;
   onStartItemDrag?: (item: CalendarDeadlineItem, e: React.PointerEvent) => void;
   shouldSuppressClick?: () => boolean;
+  swipeContainerRef?: React.RefCallback<HTMLDivElement>;
+  swipeTrackRef?: React.RefObject<HTMLDivElement>;
 }
 
 export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
@@ -34,9 +36,14 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
   onSelectDay,
   onStartItemDrag,
   shouldSuppressClick,
+  swipeContainerRef,
+  swipeTrackRef,
 }) => {
   return (
-    <div className="sm:flex-1 min-w-0 flex flex-col p-2 sm:p-4 lg:p-5 lg:overflow-y-auto shrink-0 lg:shrink">
+    <div
+      ref={swipeContainerRef}
+      className="sm:flex-1 min-w-0 flex flex-col p-2 sm:p-4 lg:p-5 lg:overflow-y-auto overflow-x-hidden shrink-0 lg:shrink touch-pan-y"
+    >
       {/* Weekday Headers — Harmonious Thai Day-of-Week Colors */}
       <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 sm:mb-2">
         {WEEKDAY_SHORT_LABELS.map((day, idx) => (
@@ -49,8 +56,11 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
         ))}
       </div>
 
-      {/* Calendar Day Cells */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 sm:flex-1 auto-rows-fr">
+      {/* Calendar Day Cells (GPU-accelerated swipe track) */}
+      <div
+        ref={swipeTrackRef}
+        className="grid grid-cols-7 gap-1 sm:gap-2 sm:flex-1 auto-rows-fr will-change-transform"
+      >
         {monthDays.map((day) => {
           const dateKey = formatToDateString(day);
           const items = itemsByDate.get(dateKey) || [];
@@ -194,6 +204,7 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
                     return (
                       <div
                         key={item.id}
+                        data-calendar-drag-item="true"
                         onPointerDown={(e) => onStartItemDrag?.(item, e)}
                         className={`${
                           idx === 2 ? 'hidden xl:flex' : 'flex'

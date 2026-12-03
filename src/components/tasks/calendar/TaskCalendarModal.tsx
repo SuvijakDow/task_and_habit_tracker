@@ -35,9 +35,11 @@ import { CalendarMonthView } from './CalendarMonthView';
 import { CalendarDayInspector } from './CalendarDayInspector';
 import { CalendarWeekView } from './CalendarWeekView';
 import { useCalendarDrag } from './useCalendarDrag';
+import { useCalendarSwipe } from './useCalendarSwipe';
 import { CalendarDragGhost, CalendarDropActionPopover } from './CalendarDragOverlay';
 import { CalendarMonthYearPicker } from './CalendarMonthYearPicker';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { playSwitchSound } from '@/utils/audio';
 
 interface TaskCalendarModalProps {
   isOpen: boolean;
@@ -260,7 +262,7 @@ export const TaskCalendarModal: React.FC<TaskCalendarModalProps> = ({
     }
   };
 
-  const handlePrev = () => {
+  const stepPrev = () => {
     if (viewMode === 'month') {
       setAnchorDate(subMonths(anchorDate, 1));
     } else {
@@ -270,7 +272,7 @@ export const TaskCalendarModal: React.FC<TaskCalendarModalProps> = ({
     }
   };
 
-  const handleNext = () => {
+  const stepNext = () => {
     if (viewMode === 'month') {
       setAnchorDate(addMonths(anchorDate, 1));
     } else {
@@ -279,6 +281,77 @@ export const TaskCalendarModal: React.FC<TaskCalendarModalProps> = ({
       setSelectedDate(next);
     }
   };
+
+  const swipeEnabled =
+    isOpen && !activeDrag && !pendingDrop && !deletingItem && !isMonthPickerOpen;
+
+  const {
+    bindContainer: bindSwipeContainer,
+    trackRef: swipeTrackRef,
+    animateStep,
+    shouldSuppressSwipeClick,
+  } = useCalendarSwipe({
+    enabled: swipeEnabled,
+    onSwipePrev: stepPrev,
+    onSwipeNext: stepNext,
+  });
+
+  const handlePrev = () => {
+    animateStep('prev', false);
+  };
+
+  const handleNext = () => {
+    animateStep('next', false);
+  };
+
+  const shouldSuppressCalendarClick = () =>
+    shouldSuppressClick() || shouldSuppressSwipeClick();
+
+  // Desktop keyboard navigation: Left/Right arrows, T (Today), M/W (Month/Week)
+  useEffect(() => {
+    if (!swipeEnabled) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('[data-task-form-modal="true"]')) return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        animateStep('prev', true);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        animateStep('next', true);
+      } else if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        playSwitchSound();
+        const now = new Date();
+        setAnchorDate(now);
+        setSelectedDate(now);
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        playSwitchSound();
+        setViewMode('month');
+      } else if (e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        playSwitchSound();
+        setAnchorDate(selectedDate);
+        setViewMode('week');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [swipeEnabled, animateStep, selectedDate]);
 
   const handleJumpToday = () => {
     const now = new Date();
@@ -371,7 +444,7 @@ export const TaskCalendarModal: React.FC<TaskCalendarModalProps> = ({
     <div
       className="fixed inset-0 bg-slate-950/45 sm:backdrop-blur-xs flex items-end sm:items-center justify-center z-[9990] p-0 sm:p-2 md:p-3 overflow-hidden"
       onClick={() => {
-        if (activeDrag || pendingDrop || deletingItem || shouldSuppressClick()) return;
+        if (activeDrag || pendingDrop || deletingItem || shouldSuppressCalendarClick()) return;
         onClose();
       }}
     >
@@ -578,7 +651,9 @@ export const TaskCalendarModal: React.FC<TaskCalendarModalProps> = ({
               isPendingDropTarget={Boolean(pendingDrop)}
               onSelectDay={handleSelectDay}
               onStartItemDrag={startItemDrag}
-              shouldSuppressClick={shouldSuppressClick}
+              shouldSuppressClick={shouldSuppressCalendarClick}
+              swipeContainerRef={bindSwipeContainer}
+              swipeTrackRef={swipeTrackRef}
             />
             <CalendarDayInspector
               selectedDate={selectedDate}
@@ -612,7 +687,9 @@ export const TaskCalendarModal: React.FC<TaskCalendarModalProps> = ({
             onRequestDeleteItem={setDeletingItem}
             onAddTaskForDate={onAddTaskForDate}
             onStartItemDrag={startItemDrag}
-            shouldSuppressClick={shouldSuppressClick}
+            shouldSuppressClick={shouldSuppressCalendarClick}
+            swipeContainerRef={bindSwipeContainer}
+            swipeTrackRef={swipeTrackRef}
           />
         )}
       </div>

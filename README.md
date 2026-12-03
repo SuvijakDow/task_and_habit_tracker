@@ -15,6 +15,7 @@ A fast, modular productivity web application for managing period-based tasks, da
 ### 📋 Task Management
 - **Deadline Calendar Overview**: 🗓️ Interactive **Month View** & **7-Day Week Comparison Board** accessible directly from the Task Hub—inspect past and future deadlines for both main tasks and subtask milestones, jump between nearby deadlines (`±7 days`), toggle completion, edit, delete tasks/subtasks, or schedule new items on any date across Desktop, iPad, and Mobile.
   - **Drag to Move or Duplicate Across Dates**: Hold & drag any task or subtask from Month View chips, the Day Inspector, or Week View columns onto any other date (including adjacent-month trailing/leading cells) with a 60fps floating drag ghost, then pick **Move** or **Duplicate (`(Copy)`)** from a crisp drop popover—backed by instant optimistic UI updates and automatic subtask date shifting.
+  - **Smooth Gesture & Desktop Navigation**: Swipe left/right with touch on mobile/iPad, drag or scroll-wheel/trackpad-swipe on Desktop, or use keyboard shortcuts (`←`/`→`, `T` for Today, `M`/`W` for Month/Week) with GPU-accelerated directional slide transitions.
   - **Quick Month & Year Picker**: Click the calendar month label to open a 12-month and 12-year jump grid with deadline indicators for navigating distant dates in two taps, paired with a compact single-row desktop header and full-width mobile controls.
   - **Smart Adaptive Subtask Deduplication**: Tasks with dated subtask milestones display only their subtasks on the calendar (with undated siblings inheriting the parent deadline) to prevent double-counting, while pure checklist tasks without subtask dates remain a single clean parent card.
   - **Clear 1-to-1 Status Color Language**: **Red Aura** (Overdue), **Yellow Aura** (Due Today), **Purple** (Upcoming), **Green** (All Done), **Dashed Chip `↳`** (Subtask), paired with Thai day-of-week header colors (`Sun`–`Sat`).
@@ -147,7 +148,7 @@ src/
 ├── components/
 │   ├── ui/                             # Shared primitives (ConfirmDialog, Toast, ClickSparkEffect, GlobalSoundEffects, TimePickerInput)
 │   ├── tasks/                          # TaskItem, TasksTable, TasksFilterBar, TaskSmartChip, SubtaskDateControl
-│   │   └── calendar/                   # TaskCalendarModal, CalendarMonthView, CalendarDayInspector, CalendarWeekView, CalendarMonthYearPicker, CalendarDragOverlay, useCalendarDrag
+│   │   └── calendar/                   # TaskCalendarModal, CalendarMonthView, CalendarDayInspector, CalendarWeekView, CalendarMonthYearPicker, CalendarDragOverlay, useCalendarDrag, useCalendarSwipe
 │   ├── habits/                         # HabitCard, HabitFormModal, HabitsTable, HabitTimeline, ContributionHeatmap, RoutineSelectorDropdown
 │   ├── analytics/                      # HabitAnalyticsCard
 │   ├── settings/                       # SettingsModal, ProfileThemeTab, DataDangerZoneTab, ImportBackupDialog, DeleteAccountDialog

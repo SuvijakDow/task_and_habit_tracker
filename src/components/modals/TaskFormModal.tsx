@@ -256,7 +256,10 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 bg-slate-950/40 sm:backdrop-blur-xs flex items-end sm:items-center justify-center z-[9999] p-0 sm:p-4 overflow-hidden">
+    <div
+      data-task-form-modal="true"
+      className="fixed inset-0 bg-slate-950/40 sm:backdrop-blur-xs flex items-end sm:items-center justify-center z-[9999] p-0 sm:p-4 overflow-hidden"
+    >
       <div className="modal-enter w-full sm:max-w-lg h-dvh sm:h-[88dvh] max-h-dvh sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white border border-white/80 rounded-none sm:rounded-3xl shadow-[0_24px_56px_rgba(120,87,255,0.28)] overflow-hidden">
         <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           {/* Header */}

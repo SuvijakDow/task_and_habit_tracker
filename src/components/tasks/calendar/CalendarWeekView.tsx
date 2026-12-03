@@ -23,6 +23,8 @@ interface CalendarWeekViewProps {
   onAddTaskForDate: (dateStr: string) => void;
   onStartItemDrag?: (item: CalendarDeadlineItem, e: React.PointerEvent) => void;
   shouldSuppressClick?: () => boolean;
+  swipeContainerRef?: React.RefCallback<HTMLDivElement>;
+  swipeTrackRef?: React.RefObject<HTMLDivElement>;
 }
 
 export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
@@ -41,11 +43,17 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
   onAddTaskForDate,
   onStartItemDrag,
   shouldSuppressClick,
+  swipeContainerRef,
+  swipeTrackRef,
 }) => {
   const mobileDaySectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#ece6f5] bg-gradient-to-br from-[#ece5f6] via-[#efeaf6] to-[#e6ecf8]">
+    <div
+      ref={swipeContainerRef}
+      className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#ece6f5] bg-gradient-to-br from-[#ece5f6] via-[#efeaf6] to-[#e6ecf8] touch-pan-y"
+    >
+      <div ref={swipeTrackRef} className="flex-1 min-h-0 flex flex-col will-change-transform">
       {/* Mobile & Narrow Tablet (< lg): 7-Day Jump Strip + Vertical Day-by-Day Timeline */}
       <div className="flex lg:hidden flex-col flex-1 min-h-0">
         {/* Top Sticky 7-Day Mini Strip */}
@@ -205,6 +213,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                     {items.map((item) => (
                       <div
                         key={item.id}
+                        data-calendar-drag-item="true"
                         onPointerDown={(e) => onStartItemDrag?.(item, e)}
                         className={`flex items-start gap-2 p-2.5 rounded-xl border shadow-2xs select-none cursor-grab active:cursor-grabbing transition ${
                           draggingItemId === item.id ? 'opacity-40 scale-[0.98] border-dashed' : ''
@@ -421,6 +430,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                       return (
                         <div
                           key={item.id}
+                          data-calendar-drag-item="true"
                           onPointerDown={(e) => onStartItemDrag?.(item, e)}
                           className={`group/card p-1.5 xl:p-2 rounded-xl border transition shadow-2xs select-none cursor-grab active:cursor-grabbing ${
                             isBeingDragged ? 'opacity-35 scale-[0.97] border-dashed' : ''
@@ -539,6 +549,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );
